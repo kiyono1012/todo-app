@@ -52,7 +52,7 @@ class TaskInput(BaseModel):
     def validate_title(cls, value: str) -> str:
         stripped = value.strip()
         if len(stripped) < 1:
-            raise ValueError("タスク名は1文字以上で入力してください")
+            raise ValueError("タスク名は必須です")
         if len(stripped) > 100:
             raise ValueError("タスク名は100文字以内で入力してください")
         return stripped
@@ -71,7 +71,7 @@ class TaskInput(BaseModel):
         if value is None:
             return None
         if not _DUE_DATE_PATTERN.fullmatch(value):
-            raise ValueError("期限はYYYY-MM-DD形式で入力してください")
+            raise ValueError("期限は YYYY-MM-DD 形式で入力してください")
         try:
             date.fromisoformat(value)
         except ValueError as exc:
