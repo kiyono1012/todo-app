@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, Callable
 
 import pytest
 from fastapi.testclient import TestClient
 
 NOT_FOUND_BODY = {"detail": "タスクが見つかりません"}
+_JAPANESE_PATTERN = re.compile(r"[ぁ-んァ-ヶ一-龥]")
 
 
 def assert_fastapi_422(response: Any, expected_field: str | None = None) -> None:
-    """レスポンスが FastAPI 標準の 422 エラー形式であることを検証する。"""
+    """レスポンスが FastAPI 標準の 422 エラー形式かつ日本語 msg であることを検証する。"""
     assert response.status_code == 422, response.text
     body = response.json()
     assert isinstance(body, dict)
@@ -23,6 +25,9 @@ def assert_fastapi_422(response: Any, expected_field: str | None = None) -> None
         assert isinstance(item, dict)
         assert "loc" in item and isinstance(item["loc"], list) and len(item["loc"]) > 0
         assert "msg" in item and isinstance(item["msg"], str)
+        assert _JAPANESE_PATTERN.search(item["msg"]), (
+            f"422 の msg が日本語ではありません: {item['msg']!r}"
+        )
         assert "type" in item and isinstance(item["type"], str)
 
     if expected_field is not None:
